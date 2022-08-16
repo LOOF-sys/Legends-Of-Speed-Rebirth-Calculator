@@ -30,7 +30,7 @@ namespace FileScanner
 		WORD HighestStat = 0;
 		WORD CurrentStat = 0;
 
-		DWORD CharPosition = 0;
+		QWORD CharPosition = 0;
 
 		// line where the highest stat string it was located in is stored
 		std::string StoredLine = "";
