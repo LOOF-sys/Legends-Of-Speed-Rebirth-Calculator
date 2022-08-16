@@ -50,7 +50,7 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 					Xp = OldXp * Multiplier; // Multiplier is every orb you add to the xp
 
 					// If the xp is higher then the max levels max xp then
-					if (Xp > 12750000)
+					if (Xp > array[49])
 					{
 						break;
 					}
@@ -59,29 +59,40 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 					DWORD ModifiedXp = 0;
 
 					DWORD OrbsNeeded = 0;
-
-					// Scan the rebirth for glitching
-					for (DWORD XpModification = 0; Xp + XpModification < 12250000;)
+					
+					// This is to use all of the places in Xp Modification
+					for (BYTE place1 = 0; place1 < ArraySize(Place); place1++)
 					{
-						ModifiedXp = Xp + XpModification;
-
-						// Main loop to check if the Xp lines up with any levels
-						for (BYTE Level = 0; Level < ArraySize(array); Level++)
+						// This is to use all the orbs in Xp Modification
+						for (BYTE Orb1 = 0; Orb1 < ArraySize(Orbs); Orb1++)
 						{
-							// We use Levels::GetPetsLevel() because it returns the level the pet is *Glitching* at and the Level index is the level the pet is going to jump to next, if its glitching at 50 that means its corrupt
-							if (ModifiedXp == array[Level] && Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array) <= 50) // 50 because GetPetsLevel returns the value + 1
+							// Scan the rebirth for glitching
+							for (DWORD XpModification = 0; Xp + XpModification < array[49];)
 							{
-								if (XpModification > 0)
-								{
-									Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array)) + " [City Blue Orbs XP MODIFICATION +" + std::to_string(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + std::to_string(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + "\n";
-									continue;
-								}
-								Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + "\n";
-							}
-						}
+								ModifiedXp = Xp + XpModification;
 
-						XpModification = XpModification + (Orbs::CityOrbs::BlueOrb * (ModificationRebirth + 1));
-						OrbsNeeded++;
+								// Main loop to check if the Xp lines up with any levels
+								for (BYTE Level = 0; Level < ArraySize(array); Level++)
+								{
+									// We use Levels::GetPetsLevel() because it returns the level the pet is *Glitching* at and the Level index is the level the pet is going to jump to next, if its glitching at 50 that means its corrupt
+									if (ModifiedXp == array[Level] && Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array) < 49) // 50 because GetPetsLevel returns the value + 1
+									{
+										if (XpModification > 0)
+										{
+											Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array)) + " [" + Place[place1] + " " + Orbs[Orb1] + " XP MODIFICATION +" + std::to_string(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + std::to_string(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + "\n";
+											continue;
+										}
+										Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [] \n";
+									}
+								}
+
+								XpModification = XpModification + (Orbs::GetOrb(Place[place1], Orbs[Orb1]) * (ModificationRebirth + 1));
+								OrbsNeeded++;
+							}
+
+							OrbsNeeded = 0;
+							ModifiedXp = 0;
+						}
 					}
 				}
 			}
