@@ -16,7 +16,7 @@ namespace FileScanner
 		return Output;
 	}
 	// Main function to scan for the highest [+stats]
-	void ScanFileForHighestStatsPerAdd(const char* FileName)
+	void ScanFileForHighestStatsPerAdd(const char* FileName, const char* Mode)
 	{
 		std::ifstream File(FileName);
 
@@ -41,23 +41,52 @@ namespace FileScanner
 			// find the +stats of this line
 			CharPosition = Line.find("[+", 2);
 
-			if (CharPosition != ULLONG_MAX)
-			{
-				// If the stats have not been initalized, then initalize them
-				if (CurrentStat == 0)
+			if (Mode == "All") {
+
+				if (CharPosition != ULLONG_MAX)
 				{
+					// If the stats have not been initalized, then initalize them
+					if (CurrentStat == 0)
+					{
+						CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
+						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+						StoredLine = Line;
+					}
+
 					CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
-					HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
-					StoredLine = Line;
+
+					// if the current stat is greater then the Highest Stat
+					if (CurrentStat > HighestStat)
+					{
+						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+						StoredLine = Line;
+					}
 				}
+			}
+			else
+			{
+				// Blacklist listings of pet modification in the City and Snow City (they require gamepasses)
+				QWORD City = Line.find("[City", strlen("[City"));
+				QWORD Snow = Line.find("[Snow", strlen("[Snow"));
 
-				CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
-
-				// if the current stat is greater then the Highest Stat
-				if (CurrentStat > HighestStat)
+				if (CharPosition != ULLONG_MAX && City == ULLONG_MAX && Snow == ULLONG_MAX)
 				{
-					HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
-					StoredLine = Line;
+					// If the stats have not been initalized, then initalize them
+					if (CurrentStat == 0)
+					{
+						CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
+						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+						StoredLine = Line;
+					}
+
+					CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
+
+					// if the current stat is greater then the Highest Stat
+					if (CurrentStat > HighestStat)
+					{
+						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+						StoredLine = Line;
+					}
 				}
 			}
 		}
