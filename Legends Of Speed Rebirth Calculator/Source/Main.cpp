@@ -3,6 +3,6 @@
 int main()
 {
 	Levels::InitalizePetsLevels();
-	//CalculateRebirth(11099, 99);
-	FileScanner::ScanFileForHighestStatsPerAdd("11099_output.txt","NoGamepasses");
+	CalculateRebirth(4149, 4149);
+	FileScanner::ScanFileForHighestStatsPerAdd(FILE_NAME, "All");
 }
