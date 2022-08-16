@@ -1,7 +1,7 @@
 // File scanner is just a specialized namespace for functions in the FileScanner.h file, This file contains functions used to scan output files
 namespace FileScanner
 {
-	std::string PutStatTogether(DWORD Position, std::string _string)
+	std::string PutStatTogether(QWORD Position, std::string _string)
 	{
 		Position = Position + 2;
 

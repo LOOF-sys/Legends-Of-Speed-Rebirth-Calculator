@@ -3,6 +3,6 @@
 int main()
 {
 	Levels::InitalizePetsLevels();
-	FileScanner::ScanFileForHighestStatsPerAdd("11099_output.txt");
-	//CalculateRebirth(11099, 11099);
+	CalculateRebirth(1749, 1749);
+	FileScanner::ScanFileForHighestStatsPerAdd("1749_output.txt");
 }
