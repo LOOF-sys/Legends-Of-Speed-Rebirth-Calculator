@@ -145,10 +145,10 @@ namespace Levels
 		}
 	}
 
-	BYTE GetPetsLevel(DWORD Multiplier, DWORD Xp, PDWORD array)
+	BYTE GetPetsLevel(DWORD Multiplier, DWORD Xp, DWORD ModifiedXp, PDWORD array)
 	{
 		// If it glitches instantly
-		if (Multiplier == 1)
+		if (Multiplier == 1 && ModifiedXp == 0)
 		{
 			return 1;
 		}
@@ -167,12 +167,23 @@ namespace Levels
 			}
 		}
 
+		if (ModifiedXp > 0)
+		{
+			for (BYTE i = 0; i < 50; i++)
+			{
+				if (ModifiedXp >= array[i] && i < 50)
+				{
+					Level++;
+				}
+			}
+		}
+
 		return Level;
 	}
 
-	WORD GetPetStats(DWORD Xp, DWORD Multiplier, BYTE GlitchingLevel, const char* Rarity, PDWORD array)
+	WORD GetPetStats(DWORD Xp, DWORD Multiplier, DWORD ModifiedXp, BYTE GlitchingLevel, const char* Rarity, PDWORD array)
 	{
-		BYTE Level = GetPetsLevel(Multiplier, Xp, array);
+		BYTE Level = GetPetsLevel(Multiplier, Xp, ModifiedXp, array);
 
 		// Get the base stats (minimum, example: +7)
 		BYTE StatsPerAdd = GetPetsAddPerLevel(Rarity);

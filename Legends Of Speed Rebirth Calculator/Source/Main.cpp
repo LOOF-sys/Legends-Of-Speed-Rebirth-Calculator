@@ -3,5 +3,5 @@
 int main()
 {
 	Levels::InitalizePetsLevels();
-	CalculateRebirth(2749)
+	CalculateRebirth(3749,1385);
 }

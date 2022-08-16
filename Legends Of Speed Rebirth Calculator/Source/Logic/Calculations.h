@@ -1,4 +1,4 @@
-std::string CalculateRebirth(DWORD Rebirth)
+std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 {
 	DWORD FilteredRebirth = Rebirth + 1;
 
@@ -55,34 +55,33 @@ std::string CalculateRebirth(DWORD Rebirth)
 						break;
 					}
 
-					// Check to see if the XP lines up with any levels
-					bool XpModifyAmount = true;
-					for (DWORD XpModification = 0; XpModification < 12250000;)
+					// Xp + XpModification
+					DWORD ModifiedXp = 0;
+
+					DWORD OrbsNeeded = 0;
+
+					// Scan the rebirth for glitching
+					for (DWORD XpModification = 0; Xp + XpModification < 12250000;)
 					{
+						ModifiedXp = Xp + XpModification;
+
+						// Main loop to check if the Xp lines up with any levels
 						for (BYTE Level = 0; Level < ArraySize(array); Level++)
 						{
 							// We use Levels::GetPetsLevel() because it returns the level the pet is *Glitching* at and the Level index is the level the pet is going to jump to next, if its glitching at 50 that means its corrupt
-							if (Xp + XpModification == array[Level] && Levels::GetPetsLevel(Multiplier, Xp, array) != 50) // 50 because GetPetsLevel returns the value + 1
+							if (ModifiedXp == array[Level] && Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array) <= 50) // 50 because GetPetsLevel returns the value + 1
 							{
 								if (XpModification > 0)
 								{
-									Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, array)) + " [XP MODIFICATION +" + std::to_string(XpModification) + "] " + "[+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + "\n";
+									Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array)) + " [City Blue Orbs XP MODIFICATION +" + std::to_string(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + std::to_string(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + "\n";
+									continue;
 								}
-								Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + "\n";
+								Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + "\n";
 							}
 						}
 
-						// The 500 steps course +Xp switches from 495 to 510 and back for everytime you win
-						if (XpModifyAmount == true)
-						{
-							XpModification = XpModification + 510;
-							XpModifyAmount = !XpModifyAmount;
-						}
-						else
-						{
-							XpModification = XpModification + 495;
-							XpModifyAmount = !XpModifyAmount;
-						}
+						XpModification = XpModification + (Orbs::CityOrbs::BlueOrb * (ModificationRebirth + 1));
+						OrbsNeeded++;
 					}
 				}
 			}
