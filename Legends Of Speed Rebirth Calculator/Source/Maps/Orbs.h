@@ -13,7 +13,7 @@ namespace Orbs
 		WORD RedOrb = 40;
 		WORD YellowOrb = 30;
 		WORD OrangeOrb = 20;
-		WORD BlueOrb = 1;
+		WORD BlueOrb = 10;
 	};
 
 	namespace MagmaCityOrbs

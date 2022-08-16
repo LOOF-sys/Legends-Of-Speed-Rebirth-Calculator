@@ -169,7 +169,7 @@ namespace Levels
 
 		if (ModifiedXp > 0)
 		{
-			for (BYTE i = 0; i < 50; i++)
+			for (BYTE i = Level - 1; i < 50; i++)
 			{
 				if (ModifiedXp >= array[i] && i < 50)
 				{

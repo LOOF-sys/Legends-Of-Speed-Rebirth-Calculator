@@ -23,6 +23,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Logic\Calculations.h" />
+    <ClInclude Include="Source\Logic\FileScanner.h" />
     <ClInclude Include="Source\Main.h" />
     <ClInclude Include="Source\Maps\Levels.h" />
     <ClInclude Include="Source\Maps\Orbs.h" />

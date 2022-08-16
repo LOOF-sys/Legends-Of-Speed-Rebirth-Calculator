@@ -8,5 +8,6 @@ typedef unsigned long long QWORD;
 
 #include "Maps/Levels.h"
 #include "Maps/Orbs.h"
+#include "Logic/FileScanner.h"
 #include "Logic/Calculations.h"
 
