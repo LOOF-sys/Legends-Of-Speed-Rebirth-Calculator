@@ -123,8 +123,6 @@ namespace Hasher
 			i = i + 5;
 		}
 
-		std::cout << Decoded << std::endl;
-
 		return std::stoi(Decoded);
 	}
 }
