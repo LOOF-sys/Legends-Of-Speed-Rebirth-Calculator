@@ -9,5 +9,6 @@
     <ClInclude Include="Source\Maps\Levels.h" />
     <ClInclude Include="Source\Logic\Calculations.h" />
     <ClInclude Include="Source\Logic\FileScanner.h" />
+    <ClInclude Include="Source\Protection\Hasher.h" />
   </ItemGroup>
 </Project>

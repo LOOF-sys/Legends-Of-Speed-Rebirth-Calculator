@@ -10,6 +10,7 @@ typedef unsigned long long QWORD;
 std::string AutoFileName;
 #define FILE_NAME AutoFileName.c_str()
 
+#include "Protection/Hasher.h"
 #include "Maps/Levels.h"
 #include "Maps/Orbs.h"
 #include "Logic/FileScanner.h"

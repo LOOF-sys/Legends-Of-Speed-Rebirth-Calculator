@@ -27,6 +27,7 @@
     <ClInclude Include="Source\Main.h" />
     <ClInclude Include="Source\Maps\Levels.h" />
     <ClInclude Include="Source\Maps\Orbs.h" />
+    <ClInclude Include="Source\Protection\Hasher.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

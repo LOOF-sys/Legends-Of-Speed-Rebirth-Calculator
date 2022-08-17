@@ -87,10 +87,10 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 									{
 										if (XpModification > 0)
 										{
-											Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array)) + " [" + Place[place1] + " " + Orbs[Orb1] + " XP MODIFICATION +" + std::to_string(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + std::to_string(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array))) + " per hour]\n";
+											Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array)) + " [" + Place[place1] + " " + Orbs[Orb1] + " XP MODIFICATION +" + std::to_string(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + Hasher::Encode(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array))) + " per hour] " + Hasher::Encode(Rebirth) + "\n";
 											continue;
 										}
-										Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array))) + " per hour] [] \n";
+										Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array))) + " per hour] " + Hasher::Encode(Rebirth) + " [] \n";
 									}
 								}
 
