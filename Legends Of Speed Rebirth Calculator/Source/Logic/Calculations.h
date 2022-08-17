@@ -12,7 +12,7 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 	AutoFileName = std::to_string(Rebirth) + "_output.txt";
 	DWORD FilteredRebirth = Rebirth + 1;
 
-	std::string HashedRebirth = Hasher::Encode(Rebirth);
+	std::string HashedRebirth = Hasher::Encode(ModificationRebirth);
 
 	const char* Raritys[6] = {
 		"Omega",
@@ -94,7 +94,7 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 											Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array)) + " [" + Place[place1] + " " + Orbs[Orb1] + " XP MODIFICATION +" + Hasher::Encode(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + std::to_string(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array))) + " per hour] [Rebirth: " + HashedRebirth + "] \n";
 											continue;
 										}
-										Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array))) + " per hour] [Rebirth: " + HashedRebirth + "] [] \n";
+										Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array))) + " per hour] [] \n";
 									}
 								}
 
