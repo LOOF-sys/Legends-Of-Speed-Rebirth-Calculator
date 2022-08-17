@@ -5,6 +5,8 @@ DWORD GetStatsPerHour(WORD StatsPerAdd) {
 	return (60LL * (60LL * (4LL * (StatsPerAdd * 693LL))));
 }
 
+// To do: add trails calculations
+
 std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 {
 	AutoFileName = std::to_string(Rebirth) + "_output.txt";
