@@ -7,20 +7,25 @@ DWORD GetStatsPerHour(WORD StatsPerAdd) {
 
 // To do: add trails calculations
 
-std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
+std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth, bool MagmaCityXpModsOnly = false, bool MagmaCityOnly = false, bool Trails = false)
 {
 	AutoFileName = std::to_string(Rebirth) + "_output.txt";
 	DWORD FilteredRebirth = Rebirth + 1;
 
 	std::string HashedRebirth = Hasher::Encode(ModificationRebirth);
 
-	const char* Raritys[6] = {
+	const char* Raritys[12] = {
 		"Omega",
 		"Unique",
 		"Epic",
 		"Rare",
 		"Advanced",
-		"Basic"
+		"Basic",
+		"Unique Trail",
+		"Epic Trail",
+		"Rare Trail",
+		"Advanced Trail",
+		"Basic Trail"
 	};
 
 	// The places in the game (an array)
@@ -44,25 +49,51 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 	// Loop through the pets and calculate each one with the following loops
 	for (BYTE i = 0; i < ArraySize(Raritys); i++)
 	{
-		// Initalize the array automatically with the pets rarity (we pass the array instead so it has a pointer to directly index the indexes and set them)
-		DWORD array[50] = {};
+		if (Trails == false && i > 5)
+		{
+			break;
+		}
+
+		// The size of the levels array (this so we can do trails in the same loop)
+		BYTE Allocation = 50;
+		if (i > 5)
+		{
+			Allocation = 100;
+		}
+
+		PDWORD array = new DWORD[Allocation];
+
+		// Initalize the array automatically with the pets/trails rarity (we pass the array instead so it has a pointer to directly index the indexes and set them)
 		Levels::GetPetsArray(Raritys[i], array);
 
 		// Loop through the Places in the game and do the calculations
 		for (BYTE place = 0; place < ArraySize(Place); place++)
 		{
+			// if the user wants just magma city glitching to be outputted, then this value is set to true
+			if (MagmaCityOnly == true)
+			{
+				// if we already did Magma City then skip the rest
+				if (--place == 1)
+				{
+					break;
+				}
+
+				// if its just starting then set it to Magma City
+				place = 1;
+			}
+
 			// Loop through the orbs and calculate the place's orb amount
 			for (BYTE Orb = 0; Orb < ArraySize(Orbs); Orb++)
 			{
 				DWORD Xp = (Orbs::GetOrb(Place[place], Orbs[Orb]) * FilteredRebirth);
 				DWORD OldXp = Xp;
 
-				for (DWORD Multiplier = 1; Multiplier < 12250000; Multiplier++)
+				for (DWORD Multiplier = 1; Multiplier < array[Allocation - 2]; Multiplier++)
 				{
 					Xp = OldXp * Multiplier; // Multiplier is every orb you add to the xp
 
 					// If the xp is higher then the max levels max xp then
-					if (Xp > array[49])
+					if (Xp > array[Allocation - 1])
 					{
 						break;
 					}
@@ -75,26 +106,42 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth)
 					// This is to use all of the places in Xp Modification
 					for (BYTE place1 = 0; place1 < ArraySize(Place); place1++)
 					{
+						if (MagmaCityXpModsOnly == true)
+						{
+							// if we already did Magma City then skip the rest
+							if (--place1 == 1)
+							{
+								break;
+							}
+
+							// if its just starting then set it to Magma City
+							place1 = 1;
+						}
+
 						// This is to use all the orbs in Xp Modification
 						for (BYTE Orb1 = 0; Orb1 < ArraySize(Orbs); Orb1++)
 						{
-							// Scan the rebirth for glitching
-							for (DWORD XpModification = 0; Xp + XpModification < array[49];)
-							{
+							// Scan the rebirth for glitching (Allocation - 1 is the max level because indexs start at 0 so 49 is level 50)
+							for (DWORD XpModification = 0; Xp + XpModification < array[Allocation - 1];)
+							{	
 								ModifiedXp = Xp + XpModification;
 
 								// Main loop to check if the Xp lines up with any levels
-								for (BYTE Level = 0; Level < ArraySize(array); Level++)
+								for (BYTE Level = 0; Level < Allocation; Level++)
 								{
 									// We use Levels::GetPetsLevel() because it returns the level the pet is *Glitching* at and the Level index is the level the pet is going to jump to next, if its glitching at 50 that means its corrupt
-									if (ModifiedXp == array[Level] && Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array) < 49) // 50 because GetPetsLevel returns the value + 1
+									if (ModifiedXp == array[Level] && Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array, Allocation) < (Allocation - 1)) // 49/99 because GetPetsLevel returns the value + 1
 									{
+										// if Xp Modification is now being checked
 										if (XpModification > 0)
 										{
-											Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array)) + " [" + Place[place1] + " " + Orbs[Orb1] + " XP MODIFICATION +" + Hasher::Encode(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + std::to_string(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array))) + " per hour] [Rebirth: " + HashedRebirth + "] \n";
+											Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, ModifiedXp, XpModification, array, Allocation)) + " [" + Place[place1] + " " + Orbs[Orb1] + " XP MODIFICATION +" + Hasher::Encode(XpModification) + "] [Orbs Needed: " + std::to_string(OrbsNeeded) + "] " + "[+" + std::to_string(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array, Allocation)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(ModifiedXp, Multiplier, XpModification, Level + 1, Raritys[i], array, Allocation))) + " per hour] [Rebirth: " + HashedRebirth + "] \n";
+											
 											continue;
 										}
-										Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array)) + "]" + " with " + Raritys[i] + " Pets's at " + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array))) + " per hour] [] \n";
+
+										// if its just normal calculation
+										Output = Output + std::to_string(Rebirth) + " Glitches at Level " + std::to_string(+Levels::GetPetsLevel(Multiplier, Xp, 0, array, Allocation)) + " [+" + std::to_string(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array, Allocation)) + "]" + " with " + Raritys[i] + ((i > 5) ? " Trails's at " : " Pets's at ") + Place[place] + " with " + Orbs[Orb] + " [About " + std::to_string(GetStatsPerHour(Levels::GetPetStats(Xp, Multiplier, 0, Level + 1, Raritys[i], array, Allocation))) + " per hour] [] \n";
 									}
 								}
 

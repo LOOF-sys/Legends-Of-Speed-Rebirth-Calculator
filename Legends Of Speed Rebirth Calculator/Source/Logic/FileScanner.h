@@ -30,10 +30,17 @@ namespace FileScanner
 		WORD HighestStat = 0;
 		WORD CurrentStat = 0;
 
-		QWORD CharPosition = 0;
+		WORD HighestTrailStat = 0;
+		WORD CurrentTrailStat = 0;
 
-		// line where the highest stat string it was located in is stored
-		std::string StoredLine = "";
+		QWORD CharPosition = 0;
+		
+		// if this value != ULLONG_MAX then its a trail
+		QWORD IsTrail = 0;
+
+		// lines where the highest stat string for the pets highest stats info & the trails highest stats info is located in
+		std::string StoredLine = ""; // pets
+		std::string TrailsStoredLine = ""; // trails
 
 		std::string Line;
 		while (std::getline(File, Line))
@@ -43,23 +50,50 @@ namespace FileScanner
 
 			if (Mode == "All") {
 
-				if (CharPosition != ULLONG_MAX)
+				IsTrail = Line.find("Trail", strlen("Trail"));
+
+				if (IsTrail == ULLONG_MAX)
 				{
-					// If the stats have not been initalized, then initalize them
-					if (CurrentStat == 0)
+					if (CharPosition != ULLONG_MAX)
 					{
+						// If the stats have not been initalized, then initalize them
+						if (CurrentStat == 0)
+						{
+							CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
+							HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+							StoredLine = Line;
+						}
+
 						CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
-						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
-						StoredLine = Line;
+
+						// if the current stat is greater then the Highest Stat
+						if (CurrentStat > HighestStat)
+						{
+							HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+							StoredLine = Line;
+						}
 					}
-
-					CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
-
-					// if the current stat is greater then the Highest Stat
-					if (CurrentStat > HighestStat)
+				}
+				else
+				{
+					if (CharPosition != ULLONG_MAX)
 					{
-						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
-						StoredLine = Line;
+						// If the stats have not been initalized, then initalize them
+						if (CurrentTrailStat == 0)
+						{
+							CurrentTrailStat = std::stoi(PutStatTogether(CharPosition, Line));
+							HighestTrailStat = std::stoi(PutStatTogether(CharPosition, Line));
+							TrailsStoredLine = Line;
+						}
+
+						CurrentTrailStat = std::stoi(PutStatTogether(CharPosition, Line));
+
+						// if the current stat is greater then the Highest Stat
+						if (CurrentTrailStat > HighestTrailStat)
+						{
+							HighestTrailStat = std::stoi(PutStatTogether(CharPosition, Line));
+							TrailsStoredLine = Line;
+						}
 					}
 				}
 			}
@@ -69,29 +103,59 @@ namespace FileScanner
 				QWORD City = Line.find("[City", strlen("[City"));
 				QWORD Snow = Line.find("[Snow", strlen("[Snow"));
 
-				if (CharPosition != ULLONG_MAX && City == ULLONG_MAX && Snow == ULLONG_MAX)
+				IsTrail = Line.find("Trail", strlen("Trail"));
+
+				if (IsTrail == ULLONG_MAX)
 				{
-					// If the stats have not been initalized, then initalize them
-					if (CurrentStat == 0)
+					if (CharPosition != ULLONG_MAX && City == ULLONG_MAX && Snow == ULLONG_MAX)
 					{
+						// If the stats have not been initalized, then initalize them
+						if (CurrentStat == 0)
+						{
+							CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
+							HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+							StoredLine = Line;
+						}
+
 						CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
-						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
-						StoredLine = Line;
+
+						// if the current stat is greater then the Highest Stat
+						if (CurrentStat > HighestStat)
+						{
+							HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
+							StoredLine = Line;
+						}
 					}
-
-					CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
-
-					// if the current stat is greater then the Highest Stat
-					if (CurrentStat > HighestStat)
+				}
+				else
+				{
+					if (CharPosition != ULLONG_MAX && City == ULLONG_MAX && Snow == ULLONG_MAX)
 					{
-						HighestStat = std::stoi(PutStatTogether(CharPosition, Line));
-						StoredLine = Line;
+						// If the stats have not been initalized, then initalize them
+						if (CurrentTrailStat == 0)
+						{
+							CurrentTrailStat = std::stoi(PutStatTogether(CharPosition, Line));
+							HighestTrailStat = std::stoi(PutStatTogether(CharPosition, Line));
+							TrailsStoredLine = Line;
+						}
+
+						CurrentStat = std::stoi(PutStatTogether(CharPosition, Line));
+
+						// if the current stat is greater then the Highest Stat
+						if (CurrentTrailStat > HighestTrailStat)
+						{
+							HighestTrailStat = std::stoi(PutStatTogether(CharPosition, Line));
+							TrailsStoredLine = Line;
+						}
 					}
 				}
 			}
 		}
 
-		std::cout << "Highest Stat Detected: [+" << HighestStat << "]" << std::endl;
-		std::cout << StoredLine << std::endl;
+		std::cout << "Highest Pet Stat Detected: [+" << HighestStat << "]" << std::endl;
+		std::cout << StoredLine << "\n" << std::endl;
+
+		std::cout << "Highest Trail Stat Detected: [+" << HighestTrailStat << "]" << std::endl;
+		std::cout << TrailsStoredLine << std::endl;
 	}
 }

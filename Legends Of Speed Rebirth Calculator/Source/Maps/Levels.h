@@ -20,20 +20,20 @@ namespace Levels
 	DWORD BasicPetTotalLevelsXp[50] = {};
 
 	// Trails (follow the same Total vs Normal notation as Pets)
-	DWORD UniqueTrailLevelXp[50] = {};
-	DWORD UniqueTrailTotalLevelXp[50] = {};
+	DWORD UniqueTrailsLevelXp[100] = {};
+	DWORD UniqueTrailsTotalLevelsXp[100] = {};
 
-	DWORD EpicTrailLevelsXp[50] = {};
-	DWORD EpicTrailLevelsTotalXp[50] = {};
+	DWORD EpicTrailsLevelsXp[100] = {};
+	DWORD EpicTrailsTotalLevelsXp[100] = {};
 
-	DWORD RareTrailLevelsXp[50] = {};
-	DWORD RareTrailLevelsTotalXp[50] = {};
+	DWORD RareTrailsLevelsXp[100] = {};
+	DWORD RareTrailsTotalLevelsXp[100] = {};
 
-	DWORD AdvancedTrailLevelsXp[50] = {};
-	DWORD AdvancedTrailLevelsTotalXp[50] = {};
+	DWORD AdvancedTrailsLevelsXp[100] = {};
+	DWORD AdvancedTrailsTotalLevelsXp[100] = {};
 
-	DWORD BasicTrailLevelsXp[50] = {};
-	DWORD BasicTrailLevelsTotalXp[50] = {};
+	DWORD BasicTrailsLevelsXp[100] = {};
+	DWORD BasicTrailsTotalLevelsXp[100] = {};
 
 	namespace PetBaseMaxLevelXpValues
 	{
@@ -88,6 +88,7 @@ namespace Levels
 		}
 	}
 
+	// can also get trail arrays (follow the rarity with the string "Trail" with a space, example: Unique Trail
 	void GetPetsArray(const char* ArrayName, DWORD array[50])
 	{
 		if (ArrayName == "Omega")
@@ -143,9 +144,55 @@ namespace Levels
 			}
 			return;
 		}
+
+		if (ArrayName == "Unique Trail")
+		{
+			for (DWORD i = 0; i < ArraySize(UniqueTrailsTotalLevelsXp); i++)
+			{
+				array[i] = UniqueTrailsTotalLevelsXp[i];
+			}
+			return;
+		}
+
+		if (ArrayName == "Epic Trail")
+		{
+			for (DWORD i = 0; i < ArraySize(EpicTrailsTotalLevelsXp); i++)
+			{
+				array[i] = EpicTrailsTotalLevelsXp[i];
+			}
+			return;
+		}
+
+		if (ArrayName == "Rare Trail")
+		{
+			for (DWORD i = 0; i < ArraySize(RareTrailsTotalLevelsXp); i++)
+			{
+				array[i] = RareTrailsTotalLevelsXp[i];
+			}
+			return;
+		}
+
+		if (ArrayName == "Advanced Trail")
+		{
+			for (DWORD i = 0; i < ArraySize(AdvancedTrailsTotalLevelsXp); i++)
+			{
+				array[i] = AdvancedTrailsTotalLevelsXp[i];
+			}
+			return;
+		}
+
+		if (ArrayName == "Basic Trail")
+		{
+			for (DWORD i = 0; i < ArraySize(BasicTrailsTotalLevelsXp); i++)
+			{
+				array[i] = BasicTrailsTotalLevelsXp[i];
+			}
+			return;
+		}
 	}
 
-	BYTE GetPetsLevel(DWORD Multiplier, DWORD Xp, DWORD XpModification, PDWORD array)
+	// can also get the Level from Trails
+	BYTE GetPetsLevel(DWORD Multiplier, DWORD Xp, DWORD XpModification, PDWORD array, BYTE ArraySize)
 	{
 		// If it glitches instantly
 		if (Multiplier == 1 && XpModification == 0)
@@ -159,9 +206,9 @@ namespace Levels
 		BYTE Level = 1;
 
 		// Default array size is 50
-		for (BYTE i = 0; i < 50; i++)
+		for (BYTE i = 0; i < ArraySize; i++)
 		{
-			if (Xp >= array[i] && i < 50)
+			if (Xp >= array[i] && i < ArraySize)
 			{
 				Level++;
 			}
@@ -169,9 +216,9 @@ namespace Levels
 
 		if (XpModification > 0)
 		{
-			for (BYTE i = Level - 1; i < 50; i++)
+			for (BYTE i = Level - 1; i < ArraySize; i++)
 			{
-				if (XpModification >= array[i] && i < 50)
+				if (XpModification >= array[i] && i < ArraySize)
 				{
 					Level++;
 				}
@@ -181,9 +228,9 @@ namespace Levels
 		return Level;
 	}
 
-	WORD GetPetStats(DWORD Xp, DWORD Multiplier, DWORD XpModification, BYTE GlitchingLevel, const char* Rarity, PDWORD array)
+	WORD GetPetStats(DWORD Xp, DWORD Multiplier, DWORD XpModification, BYTE GlitchingLevel, const char* Rarity, PDWORD array, DWORD ArraySize)
 	{
-		BYTE Level = GetPetsLevel(Multiplier, Xp, XpModification, array);
+		BYTE Level = GetPetsLevel(Multiplier, Xp, XpModification, array, ArraySize);
 
 		// Get the base stats (minimum, example: +7)
 		BYTE StatsPerAdd = GetPetsAddPerLevel(Rarity);
@@ -326,6 +373,114 @@ namespace Levels
 			}
 
 			BasicPetTotalLevelsXp[i] = Xp;
+		}
+	}
+
+	void InitalizeTrailsLevels()
+	{
+		// Uniques's
+		for (BYTE i = 0; i < ArraySize(UniqueTrailsLevelXp); i++)
+		{
+			UniqueTrailsLevelXp[i] = PetBaseMaxLevelXpValues::Unique * (i + 1); // Add 1 to i because i is the index and add 1 to it and it matches the level
+
+			if (i == 0) // if its level 1
+			{
+				UniqueTrailsTotalLevelsXp[i] = PetBaseMaxLevelXpValues::Unique;
+				continue;
+			}
+
+			DWORD Xp = (i + 1) * PetBaseMaxLevelXpValues::Unique;
+
+			for (BYTE I = 0; I < i; I++)
+			{
+				Xp = Xp + UniqueTrailsLevelXp[I];
+			}
+
+			UniqueTrailsTotalLevelsXp[i] = Xp;
+		}
+
+		// Epics's
+		for (BYTE i = 0; i < ArraySize(EpicTrailsLevelsXp); i++)
+		{
+			EpicTrailsLevelsXp[i] = PetBaseMaxLevelXpValues::Epic * (i + 1); // Add 1 to i because i is the index and add 1 to it and it matches the level
+
+			if (i == 0) // if its level 1
+			{
+				EpicTrailsTotalLevelsXp[i] = PetBaseMaxLevelXpValues::Epic;
+				continue;
+			}
+
+			DWORD Xp = (i + 1) * PetBaseMaxLevelXpValues::Epic;
+
+			for (BYTE I = 0; I < i; I++)
+			{
+				Xp = Xp + EpicTrailsLevelsXp[I];
+			}
+
+			EpicTrailsTotalLevelsXp[i] = Xp;
+		}
+
+		// Rare's
+		for (BYTE i = 0; i < ArraySize(RareTrailsLevelsXp); i++)
+		{
+			RareTrailsLevelsXp[i] = PetBaseMaxLevelXpValues::Rare * (i + 1); // Add 1 to i because i is the index and add 1 to it and it matches the level
+
+			if (i == 0) // if its level 1
+			{
+				RareTrailsLevelsXp[i] = PetBaseMaxLevelXpValues::Rare;
+				continue;
+			}
+
+			DWORD Xp = (i + 1) * PetBaseMaxLevelXpValues::Rare;
+
+			for (BYTE I = 0; I < i; I++)
+			{
+				Xp = Xp + RareTrailsLevelsXp[I];
+			}
+
+			RareTrailsTotalLevelsXp[i] = Xp;
+		}
+
+		// Advanced
+		for (BYTE i = 0; i < ArraySize(AdvancedTrailsLevelsXp); i++)
+		{
+			AdvancedTrailsLevelsXp[i] = PetBaseMaxLevelXpValues::Advanced * (i + 1); // Add 1 to i because i is the index and add 1 to it and it matches the level
+
+			if (i == 0) // if its level 1
+			{
+				AdvancedTrailsLevelsXp[i] = PetBaseMaxLevelXpValues::Advanced;
+				continue;
+			}
+
+			DWORD Xp = (i + 1) * PetBaseMaxLevelXpValues::Advanced;
+
+			for (BYTE I = 0; I < i; I++)
+			{
+				Xp = Xp + AdvancedTrailsLevelsXp[I];
+			}
+
+			AdvancedTrailsTotalLevelsXp[i] = Xp;
+		}
+
+		// Basic
+		for (BYTE i = 0; i < ArraySize(BasicTrailsLevelsXp); i++)
+		{
+			BasicTrailsLevelsXp[i] = PetBaseMaxLevelXpValues::Basic * (i + 1); // Add 1 to i because i is the index and add 1 to it and it matches the level
+
+			if (i == 0) // if its level 1
+			{
+				BasicTrailsLevelsXp[i] = PetBaseMaxLevelXpValues::Basic;
+				continue;
+			}
+
+			DWORD Xp = (i + 1) * PetBaseMaxLevelXpValues::Basic;
+
+			for (BYTE I = 0; I < i; I++)
+			{
+				Xp = Xp + BasicTrailsLevelsXp[I];
+			}
+
+			BasicTrailsTotalLevelsXp[i] = Xp;
 		}
 	}
 }
