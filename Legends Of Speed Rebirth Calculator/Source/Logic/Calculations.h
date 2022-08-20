@@ -7,7 +7,7 @@ DWORD GetStatsPerHour(WORD StatsPerAdd) {
 
 // To do: add trails calculations
 
-std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth, bool MagmaCityXpModsOnly = false, bool MagmaCityOnly = false, bool Trails = false)
+std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth, bool MagmaCityXpModsOnly = false, bool MagmaCityOnly = false, bool Trails = false, bool TrailsOnly = false)
 {
 	AutoFileName = std::to_string(Rebirth) + "_output.txt";
 	DWORD FilteredRebirth = Rebirth + 1;
@@ -47,12 +47,14 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth, bool Magm
 	std::string Output = "";
 
 	// Loop through the pets and calculate each one with the following loops
-	for (BYTE i = 0; i < ArraySize(Raritys); i++)
+	for (BYTE i = (!TrailsOnly ? 0 : 6); i < ArraySize(Raritys); i++)
 	{
 		if (Trails == false && i > 5)
 		{
 			break;
 		}
+
+		std::cout << +i << std::endl;
 
 		// The size of the levels array (this so we can do trails in the same loop)
 		BYTE Allocation = 50;
@@ -85,10 +87,10 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth, bool Magm
 			// Loop through the orbs and calculate the place's orb amount
 			for (BYTE Orb = 0; Orb < ArraySize(Orbs); Orb++)
 			{
-				DWORD Xp = (Orbs::GetOrb(Place[place], Orbs[Orb]) * FilteredRebirth);
-				DWORD OldXp = Xp;
+				QWORD Xp = (Orbs::GetOrb(Place[place], Orbs[Orb]) * FilteredRebirth);
+				QWORD OldXp = Xp;
 
-				for (DWORD Multiplier = 1; Multiplier < array[Allocation - 2]; Multiplier++)
+				for (DWORD Multiplier = 1; Multiplier < 12250000; Multiplier++)
 				{
 					Xp = OldXp * Multiplier; // Multiplier is every orb you add to the xp
 
@@ -99,7 +101,7 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth, bool Magm
 					}
 
 					// Xp + XpModification
-					DWORD ModifiedXp = 0;
+					QWORD ModifiedXp = 0;
 
 					DWORD OrbsNeeded = 0;
 					
@@ -122,7 +124,7 @@ std::string CalculateRebirth(DWORD Rebirth, DWORD ModificationRebirth, bool Magm
 						for (BYTE Orb1 = 0; Orb1 < ArraySize(Orbs); Orb1++)
 						{
 							// Scan the rebirth for glitching (Allocation - 1 is the max level because indexs start at 0 so 49 is level 50)
-							for (DWORD XpModification = 0; Xp + XpModification < array[Allocation - 1];)
+							for (QWORD XpModification = 0; Xp + XpModification < array[Allocation - 1];)
 							{	
 								ModifiedXp = Xp + XpModification;
 
