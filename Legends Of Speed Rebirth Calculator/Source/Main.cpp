@@ -4,7 +4,7 @@ int main()
 {
 	Levels::InitalizePetsLevels();
 	Levels::InitalizeTrailsLevels();
-	CalculateRebirth(11099, 11099, false, true, true, false);
+	CalculateRebirth(5555, 1111, true, false, false, false, false);
 	FileScanner::ScanFileForHighestStatsPerAdd(FILE_NAME, "");
 	//std::cout << Hasher::Decode("KLKqGKopm7ZfR8MKopm7");
 }
